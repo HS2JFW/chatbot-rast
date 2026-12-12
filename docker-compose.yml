@@ -1,0 +1,212 @@
+services:
+  bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    container_name: kmbot-bot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      - BOT_PLATFORM=${BOT_PLATFORM:-both}
+      - APP_VERSION=${APP_VERSION:-v1.1.1}
+      - ENABLE_LIVE_SUPPORT=${ENABLE_LIVE_SUPPORT:-true}
+      - BYPASS_AGENT_LLM=${BYPASS_AGENT_LLM:-false}
+      - LINE_CHANNEL_ACCESS_TOKEN=${LINE_CHANNEL_ACCESS_TOKEN:-}
+      - LINE_CHANNEL_SECRET=${LINE_CHANNEL_SECRET:-}
+      - CHANNEL_ACCESS_TOKEN=${LINE_CHANNEL_ACCESS_TOKEN:-}
+      - CHANNEL_SECRET=${LINE_CHANNEL_SECRET:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - OPENAI_BASE_URL=${CHATBOT_LLM_BASE_URL:-https://ai-gw.bu.ac.th/v1}
+      - OPENAI_API_KEY=${CHATBOT_LLM_API_KEY:-}
+      - MODEL_NAME=${CHATBOT_MODEL_NAME:-gpt-4o-mini}
+      - LIGHTRAG_API_URL=${LIGHTRAG_API_URL:-http://lightrag:9621}
+      - SYSTEM_NAME=${SYSTEM_NAME:-KM Bot}
+      - DOMAIN_NAME=${DOMAIN_NAME:-your_domain}
+      - ADMIN_PORT=${ADMIN_PORT:-8443}
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-admin@bu.ac.th}
+      - LOCAL_ADMIN_PASSWORD=${LOCAL_ADMIN_PASSWORD:-change_this_password}
+      - SESSION_SECRET=${SESSION_SECRET:-change_to_a_secure_random_string_for_session}
+      - KEYCLOAK_CLIENT_ID=${KEYCLOAK_CLIENT_ID:-}
+      - KEYCLOAK_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET:-}
+      - KEYCLOAK_BASE_URL=${KEYCLOAK_BASE_URL:-https://oauth.bu.ac.th}
+      - KEYCLOAK_REALM=${KEYCLOAK_REALM:-AppRealm}
+      - KEYCLOAK_REDIRECT_PATH=${KEYCLOAK_REDIRECT_PATH:-/manage/login}
+      - KEYCLOAK_REDIRECT_URI=${KEYCLOAK_REDIRECT_URI:-}
+      - WIDGET_ALLOWED_ORIGINS=${WIDGET_ALLOWED_ORIGINS:-}
+      - MONGODB_URI=${MONGODB_URI:-mongodb://${MONGODB_USERNAME:-admin}:${MONGODB_PASSWORD:-techbotmongo2026}@mongodb:27017/chatbot?authSource=admin}
+    env_file:
+      - path: .env.example
+        required: false
+      - path: .env
+        required: false
+    depends_on:
+      - lightrag
+      - mongodb
+
+  lightrag:
+    build:
+      context: ./lightrag_service
+      dockerfile: Dockerfile
+    container_name: kmbot-lightrag
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${LIGHTRAG_PORT:-9621}:9621"
+    depends_on:
+      - neo4j
+      - qdrant
+    volumes:
+      - lightrag_data:/app/rag_storage
+    env_file:
+      - path: .env.example
+        required: false
+      - path: .env
+        required: false
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    environment:
+      - LIGHTRAG_API_PREFIX=${LIGHTRAG_API_PREFIX:-/km}
+      - LLM_BINDING=${LIGHTRAG_LLM_BINDING:-openai}
+      - LLM_BINDING_HOST=${LIGHTRAG_LLM_BASE_URL:-https://ai-gw.bu.ac.th/v1}
+      - LLM_BINDING_API_KEY=${LIGHTRAG_LLM_API_KEY:-}
+      - LLM_MODEL=${LIGHTRAG_LLM_MODEL:-gpt-4o-mini}
+      - EMBEDDING_BINDING=${LIGHTRAG_EMBEDDING_BINDING:-openai}
+      - EMBEDDING_BINDING_HOST=${LIGHTRAG_LLM_BASE_URL:-https://ai-gw.bu.ac.th/v1}
+      - EMBEDDING_BINDING_API_KEY=${LIGHTRAG_LLM_API_KEY:-}
+      - EMBEDDING_MODEL=${LIGHTRAG_EMBEDDING_MODEL:-bu-nai/embeded}
+      - EMBEDDING_DIM=${LIGHTRAG_EMBEDDING_DIM:-2560}
+      - SUMMARY_LANGUAGE=${LIGHTRAG_SUMMARY_LANGUAGE:-Thai}
+      - WORKSPACE=${LIGHTRAG_WORKSPACE:-lightrag_data}
+      - LIGHTRAG_QUERY_MODE=${LIGHTRAG_QUERY_MODE:-hybrid}
+      - LIGHTRAG_RESPONSE_TYPE=${LIGHTRAG_RESPONSE_TYPE:-Multiple Paragraphs}
+      - TIMEOUT=${LIGHTRAG_TIMEOUT:-1800}
+      - EMBEDDING_FUNC_WORKER_TIMEOUT=${LIGHTRAG_EMBEDDING_TIMEOUT:-1800}
+      - LLM_TIMEOUT=${LIGHTRAG_LLM_TIMEOUT:-1800}
+      - WORKER_TIMEOUT=${LIGHTRAG_WORKER_TIMEOUT:-1800}
+      - MAX_ASYNC=${LIGHTRAG_MAX_ASYNC:-4}
+      # Database Connections for LightRAG
+      - LIGHTRAG_GRAPH_STORAGE=${LIGHTRAG_GRAPH_STORAGE:-Neo4JStorage}
+      - NEO4J_URI=${LIGHTRAG_NEO4J_URI:-bolt://neo4j:7687}
+      - NEO4J_USERNAME=${LIGHTRAG_NEO4J_USERNAME:-neo4j}
+      - NEO4J_PASSWORD=${LIGHTRAG_NEO4J_PASSWORD:-techbotneo4j2026}
+      - LIGHTRAG_VECTOR_STORAGE=${LIGHTRAG_VECTOR_STORAGE:-QdrantVectorDBStorage}
+      - QDRANT_URL=${LIGHTRAG_QDRANT_URL:-http://qdrant:6333}
+
+  neo4j:
+    image: ${NEO4J_IMAGE:-neo4j:5.23}
+    container_name: kmbot-neo4j
+    restart: unless-stopped
+    environment:
+      - NEO4J_AUTH=${LIGHTRAG_NEO4J_USERNAME:-neo4j}/${LIGHTRAG_NEO4J_PASSWORD:-techbotneo4j2026}
+    ports:
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-7474}:7474" # Neo4j Browser UI (Localhost only)
+    volumes:
+      - neo4j_data:/data
+
+  qdrant:
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.11.1}
+    container_name: kmbot-qdrant
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  mongodb:
+    image: ${MONGODB_IMAGE:-mongo:7.0}
+    container_name: kmbot-mongodb
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGODB_USERNAME:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGODB_PASSWORD:-techbotmongo2026}
+    volumes:
+      - mongodb_data:/data/db
+
+  caddy:
+    build:
+      context: .
+      dockerfile: ./caddy/Dockerfile
+    container_name: kmbot-caddy
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8088}:80"
+      - "${ADMIN_PORT:-8443}:${ADMIN_PORT:-8443}"
+    environment:
+      - DOMAIN_NAME=${DOMAIN_NAME:-your_domain}
+      - ADMIN_PORT=${ADMIN_PORT:-8443}
+    env_file:
+      - path: .env.example
+        required: false
+      - path: .env
+        required: false
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - bot
+      - open-webui
+
+  open-webui:
+    build:
+      context: .
+      dockerfile: ./open_webui/Dockerfile
+    container_name: kmbot-openwebui
+    restart: unless-stopped
+    env_file:
+      - path: .env.example
+        required: false
+      - path: .env
+        required: false
+    environment:
+      - OLLAMA_BASE_URL=${LIGHTRAG_API_URL:-http://lightrag:9621}
+      - OPENAI_API_BASE_URL=${CHATBOT_LLM_BASE_URL:-https://ai-gw.bu.ac.th/v1}
+      - OPENAI_API_KEY=${CHATBOT_LLM_API_KEY:-}
+      - WEBUI_NAME=${SYSTEM_NAME:-KM Bot}
+      - ENABLE_SIGNUP=${ENABLE_SIGNUP:-true}
+      - WEBUI_URL=https://${DOMAIN_NAME:-your_domain}
+      - WEBUI_AUTH_COOKIE_SECURE=${WEBUI_AUTH_COOKIE_SECURE:-true}
+      - WEBUI_SESSION_COOKIE_SECURE=${WEBUI_SESSION_COOKIE_SECURE:-true}
+      - ENABLE_OAUTH_SIGNUP=${ENABLE_OAUTH_SIGNUP:-true}
+      - OAUTH_MERGE_ACCOUNTS_BY_EMAIL=${OAUTH_MERGE_ACCOUNTS_BY_EMAIL:-true}
+      - OAUTH_CLIENT_ID=${KEYCLOAK_CLIENT_ID:-}
+      - OAUTH_CLIENT_SECRET=${KEYCLOAK_CLIENT_SECRET:-}
+      - OPENID_PROVIDER_URL=${KEYCLOAK_BASE_URL:-https://oauth.bu.ac.th}/realms/${KEYCLOAK_REALM:-AppRealm}/.well-known/openid-configuration
+      - OAUTH_PROVIDER_NAME=${OAUTH_PROVIDER_NAME:-BU Keycloak SSO}
+      - OAUTH_SCOPES=${KEYCLOAK_OAUTH_SCOPES:-openid email profile}
+      - OPENID_REDIRECT_URI=${OPENID_REDIRECT_URI:-https://${DOMAIN_NAME:-your_domain}}
+    volumes:
+      - openwebui_data:/app/backend/data
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        sed -i "s/WEBUI_NAME += ' (Open WebUI)'/pass/g" /app/backend/open_webui/env.py 2>/dev/null || true
+        (
+          while [ ! -f /app/backend/data/webui.db ]; do sleep 2; done
+          sleep 5
+          python3 /app/install_webui_filter.py || true
+        ) &
+        exec bash start.sh
+    depends_on:
+      - lightrag
+
+volumes:
+  lightrag_data:
+    name: linemcp_lightrag_data
+  neo4j_data:
+    name: linemcp_neo4j_data
+  qdrant_data:
+    name: linemcp_qdrant_data
+  mongodb_data:
+    name: linemcp_mongodb_data
+  caddy_data:
+    name: linemcp_caddy_data
+  caddy_config:
+    name: linemcp_caddy_config
+  openwebui_data:
+    name: linemcp_openwebui_data
+

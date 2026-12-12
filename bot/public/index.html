@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BU TechBot Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        if (localStorage.getItem('sidebar_collapsed') === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+        const cachedSysName = localStorage.getItem('system_name');
+        if (cachedSysName) {
+            document.title = document.title.replace(/BU TechBot/g, cachedSysName);
+        }
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo" title="BU TechBot">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="brand-info">
+                    <div class="brand-title-row">
+                        <h2 class="brand-name">BU TechBot</h2>
+                        <span class="badge">Admin</span>
+                    </div>
+                    <span class="brand-version" title="Release Version">v1.1.1</span>
+                </div>
+                <button class="sidebar-toggle-btn" id="sidebar-toggle" title="ย่อเมนู">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/audit" class="nav-item" data-tooltip="Audit & Analytics">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Audit & Analytics</span>
+                </a>
+                <a href="/?tab=km" class="nav-item" data-target="km-tab" id="nav-km-mgmt" data-tooltip="KM Management">
+                    <i class="fa-solid fa-database"></i>
+                    <span>KM Management</span>
+                </a>
+                <a href="/chat" class="nav-item" id="nav-live-support" data-tooltip="Live Support">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Live Support</span>
+                </a>
+                <a id="openwebui-link" href="/" target="_blank" class="nav-item" data-tooltip="KM Chat">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>KM Chat</span>
+                </a>
+                <a href="/" class="nav-item active" data-target="config-tab" data-tooltip="Configuration">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Configuration</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-collapse-footer-btn" id="sidebar-footer-toggle" title="ย่อเมนู" data-tooltip="ย่อเมนู">
+                    <i class="fa-solid fa-angles-left"></i>
+                    <span class="footer-btn-label">ย่อเมนู</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="topbar-left">
+                    <button class="topbar-toggle-btn" id="topbar-sidebar-toggle" title="ย่อ / ขยายเมนู">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="page-title">Configuration Manager</h1>
+                </div>
+                <div class="header-actions">
+                    <div id="user-info-badge" class="user-badge" style="display: none;">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <span id="user-email-display">Admin</span>
+                    </div>
+                    <a href="/auth/logout" class="btn-logout" id="btn-logout" title="ออกจากระบบ">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </a>
+                    <button class="btn btn-outline" id="theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Config Tab -->
+                <section id="config-tab" class="tab-pane active">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>System Configuration Manager</h3>
+                            <p>จัดการการตั้งค่าระบบ: ค่าที่กำหนดในหน้านี้จะถูกบันทึกลงในฐานข้อมูล MongoDB และมีผลทันทีแบบ Real-time โดยไม่ต้องรีสตาร์ทคอนเทนเนอร์ (ส่วนการตั้งค่าโครงสร้างระดับโฮสต์ เช่น Database และ Domain จัดการผ่าน Coolify หรือ .env บน Server)</p>
+                        </div>
+                        <div class="card-body">
+                            <form id="config-form">
+                                <div id="config-fields-container">
+                                    <!-- Dynamic fields will be inserted here -->
+                                    <div class="loading-spinner">
+                                        <i class="fa-solid fa-circle-notch fa-spin"></i> Loading configuration...
+                                    </div>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn-secondary" id="btn-refresh">
+                                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" id="btn-save">
+                                        <i class="fa-solid fa-floppy-disk"></i> Save Configuration
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- KM Tab -->
+                <section id="km-tab" class="tab-pane">
+                    <div class="card full-height">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3>Knowledge Management</h3>
+                                <p>Upload and manage documents in the LightRAG knowledge base.</p>
+                            </div>
+                            <a id="km-external-link" href="/km/webui/" target="_blank" class="btn btn-secondary" style="text-decoration: none; font-size: 0.85rem; padding: 6px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+                            </a>
+                        </div>
+                        <div class="card-body no-padding">
+                            <iframe src="" class="km-iframe" id="km-iframe" title="LightRAG WebUI"></iframe>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <div class="toast-message">Configuration saved successfully!</div>
+    </div>
+
+    <script src="sidebar.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

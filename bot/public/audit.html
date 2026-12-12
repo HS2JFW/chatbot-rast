@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Log & Analytics - BU TechBot</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        if (localStorage.getItem('sidebar_collapsed') === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+        const cachedSysName = localStorage.getItem('system_name');
+        if (cachedSysName) {
+            document.title = document.title.replace(/BU TechBot/g, cachedSysName);
+        }
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo" title="BU TechBot">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="brand-info">
+                    <div class="brand-title-row">
+                        <h2 class="brand-name">BU TechBot</h2>
+                        <span class="badge">Audit</span>
+                    </div>
+                    <span class="brand-version" title="Release Version">v1.1.1</span>
+                </div>
+                <button class="sidebar-toggle-btn" id="sidebar-toggle" title="ย่อเมนู">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/audit" class="nav-item active" data-tooltip="Audit & Analytics">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Audit & Analytics</span>
+                </a>
+                <a href="/?tab=km" class="nav-item" id="nav-km-mgmt" data-tooltip="KM Management">
+                    <i class="fa-solid fa-database"></i>
+                    <span>KM Management</span>
+                </a>
+                <a href="/chat" class="nav-item" id="nav-live-support" data-tooltip="Live Support">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Live Support</span>
+                </a>
+                <a id="openwebui-link" href="/" target="_blank" class="nav-item" data-tooltip="KM Chat">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>KM Chat</span>
+                </a>
+                <a href="/" class="nav-item" data-tooltip="Configuration">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Configuration</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-collapse-footer-btn" id="sidebar-footer-toggle" title="ย่อเมนู" data-tooltip="ย่อเมนู">
+                    <i class="fa-solid fa-angles-left"></i>
+                    <span class="footer-btn-label">ย่อเมนู</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" style="overflow-y: auto;">
+            <header class="top-bar">
+                <div class="topbar-left">
+                    <button class="topbar-toggle-btn" id="topbar-sidebar-toggle" title="ย่อ / ขยายเมนู">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="page-header-info">
+                        <h1 id="page-title"><i class="fa-solid fa-chart-pie" style="color: #3b82f6; margin-right: 8px;"></i> Audit Log & Analytics Dashboard</h1>
+                        <span class="dashboard-updated-badge" id="dashboard-last-updated" title="เวลาอัปเดตข้อมูลล่าสุด">
+                            <i class="fa-regular fa-clock"></i> อัปเดตล่าสุด: กำลังโหลด...
+                        </span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <!-- Top-Right Refresh Settings Group -->
+                    <div class="refresh-header-group">
+                        <select id="select-refresh-interval" class="refresh-interval-select" title="ตั้งเวลา Refresh ข้อมูล">
+                            <option value="off">Refresh Off</option>
+                            <option value="0.5">ทุก 30 วินาที</option>
+                            <option value="1" selected>ทุก 1 นาที</option>
+                            <option value="2">ทุก 2 นาที</option>
+                            <option value="3">ทุก 3 นาที</option>
+                            <option value="5">ทุก 5 นาที</option>
+                            <option value="10">ทุก 10 นาที</option>
+                            <option value="15">ทุก 15 นาที</option>
+                            <option value="30">ทุก 30 นาที</option>
+                        </select>
+                        <button class="btn btn-outline btn-refresh-action" id="btn-refresh-logs" title="รีเฟรชข้อมูลเดี๋ยวนี้">
+                            <i class="fa-solid fa-rotate-right" id="refresh-icon"></i>
+                            <span id="refresh-countdown" class="refresh-countdown-text"></span>
+                        </button>
+                    </div>
+
+                    <div id="user-info-badge" class="user-badge" style="display: none;">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <span id="user-email-display">Admin</span>
+                    </div>
+                    <a href="/auth/logout" class="btn-logout" id="btn-logout" title="ออกจากระบบ">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </a>
+                    <button class="btn btn-outline" id="theme-toggle" title="Toggle theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="audit-dashboard-container">
+                <!-- ─── 1. KPI Cards Row ───────────────────────────────────────────── -->
+                <section class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Questions</span>
+                            <div class="kpi-value" id="kpi-total-queries">-</div>
+                            <span class="kpi-sub" id="kpi-sub-today"><i class="fa-solid fa-arrow-trend-up"></i> ... in last 24h</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">KM Match Rate</span>
+                            <div class="kpi-value" id="kpi-match-rate">-%</div>
+                            <span class="kpi-sub" style="color: #10b981;"><i class="fa-solid fa-circle-check"></i> Answered from KM</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Avg Response Time</span>
+                            <div class="kpi-value" id="kpi-avg-latency">- ms</div>
+                            <span class="kpi-sub"><i class="fa-solid fa-clock"></i> End-to-end processing</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrap" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Active Users</span>
+                            <div class="kpi-value" id="kpi-unique-users">-</div>
+                            <span class="kpi-sub"><i class="fa-solid fa-network-wired"></i> Across all channels</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── 2. Interactive Charts Section ──────────────────────────────── -->
+                <section class="charts-grid">
+                    <div class="chart-card">
+                        <div class="card-header-clean">
+                            <h3><i class="fa-solid fa-chart-column"></i> Query Volume Trends</h3>
+                            <span class="card-sub-tag">Daily Traffic</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-trends"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="card-header-clean">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Platform Share</h3>
+                            <span class="card-sub-tag">Omnichannel</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-platform"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="card-header-clean">
+                            <h3><i class="fa-solid fa-circle-nodes"></i> Resolution Breakdown</h3>
+                            <span class="card-sub-tag">KM vs Fallback</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-resolution"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="card-header-clean">
+                            <h3><i class="fa-solid fa-gauge-high"></i> Latency by Platform</h3>
+                            <span class="card-sub-tag">Avg ms</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-latency"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── 3. Actionable Reports (Unanswered & Top Users) ─────────────── -->
+                <section class="insights-grid">
+                    <div class="insight-card">
+                        <div class="card-header-clean">
+                            <div>
+                                <h3><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Unanswered Questions (KM Gap Analysis)</h3>
+                                <p class="card-desc">คำถามที่บอทตอบไม่ได้หรือส่งต่อ IT Support — ควรเพิ่มเอกสารใน KM สำหรับคำถามเหล่านี้</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                            <table class="data-table" id="table-unanswered">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 130px;">Time</th>
+                                        <th style="width: 100px;">Platform</th>
+                                        <th>Question / Topic</th>
+                                        <th style="width: 90px; text-align: center;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="4" class="text-center text-muted">Loading data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <div class="card-header-clean">
+                            <div>
+                                <h3><i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> Top Active Users</h3>
+                                <p class="card-desc">ผู้ใช้งานที่มีการสอบถามข้อมูลมากที่สุด</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                            <table class="data-table" id="table-top-users">
+                                <thead>
+                                    <tr>
+                                        <th>User Name</th>
+                                        <th style="width: 100px;">Channel</th>
+                                        <th style="width: 90px; text-align: right;">Queries</th>
+                                        <th style="width: 130px;">Last Active</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="4" class="text-center text-muted">Loading data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── 4. Detailed Audit Log Explorer ─────────────────────────────── -->
+                <section class="audit-explorer-section">
+                    <div class="explorer-card">
+                        <div class="explorer-header">
+                            <div>
+                                <h2><i class="fa-solid fa-list-check"></i> Audit Trail Explorer</h2>
+                                <p class="card-desc">บันทึกประวัติการถาม-ตอบทุกรายการอย่างละเอียดแบบ Append-Only</p>
+                            </div>
+                            <div class="explorer-actions">
+                                <button class="btn btn-primary" id="btn-export-csv">
+                                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div class="filter-bar">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="filter-search" placeholder="Search questions, answers, users...">
+                            </div>
+
+                            <div class="filter-group">
+                                <select id="filter-platform" class="filter-select">
+                                    <option value="all">All Channels</option>
+                                    <option value="LINE">LINE</option>
+                                    <option value="Telegram">Telegram</option>
+                                    <option value="OpenWebUI">Open WebUI</option>
+                                    <option value="Widget">Widget</option>
+                                </select>
+
+                                <select id="filter-rag-status" class="filter-select">
+                                    <option value="all">All Statuses</option>
+                                    <option value="found">KM Found (ตอบได้)</option>
+                                    <option value="not_found">Unanswered (ตอบไม่ได้)</option>
+                                    <option value="human">Human Admin Reply</option>
+                                </select>
+
+                                <input type="date" id="filter-from-date" class="filter-date" title="From Date">
+                                <span class="filter-date-sep">to</span>
+                                <input type="date" id="filter-to-date" class="filter-date" title="To Date">
+
+                                <button class="btn btn-secondary btn-sm" id="btn-reset-filters">
+                                    <i class="fa-solid fa-filter-circle-xmark"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Log Table -->
+                        <div class="table-responsive">
+                            <table class="data-table" id="table-audit-logs">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 140px;">Timestamp</th>
+                                        <th style="width: 110px;">Platform</th>
+                                        <th style="width: 150px;">User</th>
+                                        <th>Question (Query)</th>
+                                        <th>Answer Preview</th>
+                                        <th style="width: 110px; text-align: center;">Status</th>
+                                        <th style="width: 80px; text-align: right;">Latency</th>
+                                        <th style="width: 70px; text-align: center;">View</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-log-tbody">
+                                    <tr><td colspan="8" class="text-center text-muted">Loading audit logs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="pagination-footer">
+                            <div class="pagination-info" id="pagination-info">Showing 0 of 0 entries</div>
+                            <div class="pagination-controls">
+                                <select id="pagination-limit" class="page-size-select">
+                                    <option value="20">20 per page</option>
+                                    <option value="50">50 per page</option>
+                                    <option value="100">100 per page</option>
+                                </select>
+                                <button class="btn btn-outline btn-sm" id="btn-prev-page" disabled>
+                                    <i class="fa-solid fa-chevron-left"></i> Previous
+                                </button>
+                                <span class="page-number-indicator" id="page-indicator">Page 1</span>
+                                <button class="btn btn-outline btn-sm" id="btn-next-page" disabled>
+                                    Next <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- ─── Detail Modal Dialog ──────────────────────────────────────────────── -->
+    <div id="log-detail-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="modal-title"><i class="fa-solid fa-file-lines"></i> Log Transaction Details</h3>
+                <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-meta-grid">
+                    <div class="detail-meta-item">
+                        <span class="meta-title">Time:</span>
+                        <span id="detail-time">-</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="meta-title">Platform:</span>
+                        <span id="detail-platform">-</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="meta-title">User:</span>
+                        <span id="detail-user">-</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="meta-title">Response Time:</span>
+                        <span id="detail-latency">-</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="meta-title">RAG Status:</span>
+                        <span id="detail-rag-status">-</span>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="meta-title">Resolution:</span>
+                        <span id="detail-resolution">-</span>
+                    </div>
+                </div>
+
+                <div class="detail-block">
+                    <label class="detail-label"><i class="fa-solid fa-circle-question" style="color: #3b82f6;"></i> Question:</label>
+                    <div class="detail-box" id="detail-query"></div>
+                </div>
+
+                <div class="detail-block">
+                    <label class="detail-label"><i class="fa-solid fa-robot" style="color: #10b981;"></i> Answer:</label>
+                    <div class="detail-box answer-box" id="detail-answer"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-ok-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="sidebar.js"></script>
+    <script src="audit.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - BU TechBot Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        const cachedSysName = localStorage.getItem('system_name');
+        if (cachedSysName) {
+            document.title = document.title.replace(/BU TechBot/g, cachedSysName);
+        }
+    </script>
+    <style>
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 36px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .login-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: #fff;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 16px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        .login-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .login-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .btn-keycloak {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 13px 20px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+        .btn-keycloak:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 24px 0;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border);
+        }
+        .divider span {
+            padding: 0 10px;
+        }
+        .local-toggle {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            transition: color 0.2s;
+        }
+        .local-toggle:hover {
+            color: var(--text-main);
+        }
+        .local-login-box {
+            display: none;
+            margin-top: 14px;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .local-login-box.show {
+            display: block;
+        }
+        .error-banner {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h1 class="login-title">Configuration Manager</h1>
+                <p class="login-subtitle"><span class="brand-name">BU TechBot</span></p>
+            </div>
+
+            <div id="error-message" class="error-banner" style="display: none;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="error-text">เข้าสู่ระบบไม่สำเร็จ</span>
+            </div>
+
+            <!-- Primary Keycloak OAuth2 SSO -->
+            <a href="/auth/keycloak" class="btn-keycloak" id="btn-keycloak">
+                <i class="fa-solid fa-key"></i>
+                <span>เข้าใช้งานด้วย BU Account</span>
+            </a>
+
+            <div class="divider">
+                <span>หรือ</span>
+            </div>
+
+            <!-- Alternative Login Option -->
+            <button type="button" class="local-toggle" id="btn-toggle-local">
+                <i class="fa-solid fa-lock"></i>
+                <span>เข้าสู่ระบบด้วยวิธีอื่น</span>
+                <i class="fa-solid fa-chevron-down" id="chevron-icon"></i>
+            </button>
+
+            <div class="local-login-box" id="local-box">
+                <form action="/login/local" method="POST" id="local-login-form">
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="local_password" style="font-size: 12px;">รหัสผ่าน (Password)</label>
+                        <input type="password" id="local_password" name="password" class="form-control" placeholder="กรอกรหัสผ่าน (Enter Password)" required autofocus>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">
+                        <i class="fa-solid fa-right-to-bracket"></i> ยืนยันรหัสผ่าน
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const basePath = window.location.pathname.startsWith('/manage') ? '/manage' : '';
+        if (basePath) {
+            const keycloakBtn = document.getElementById('btn-keycloak');
+            if (keycloakBtn) keycloakBtn.href = basePath + '/auth/keycloak';
+            const localForm = document.getElementById('local-login-form');
+            if (localForm) localForm.action = basePath + '/login/local';
+        }
+
+        // Check URL query error
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get('error');
+        const errorEl = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+
+        if (error === 'invalid_password') {
+            errorText.textContent = 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง / Invalid password. Try again.';
+            errorEl.style.display = 'flex';
+            document.getElementById('local-box').classList.add('show');
+            document.getElementById('chevron-icon').className = 'fa-solid fa-chevron-up';
+            setTimeout(() => {
+                document.getElementById('local_password')?.focus();
+            }, 150);
+        } else if (error === 'too_many_attempts') {
+            errorText.textContent = 'กรอกรหัสผ่านผิดเกินกำหนด กรุณารอ 15 นาทีแล้วลองใหม่ / Too many failed attempts. Please try again in 15 minutes.';
+            errorEl.style.display = 'flex';
+            document.getElementById('local-box').classList.add('show');
+            document.getElementById('chevron-icon').className = 'fa-solid fa-chevron-up';
+        } else if (error === 'access_denied') {
+            errorText.textContent = 'บัญชีของคุณไม่มีสิทธิ์ในระบบ (ไม่ได้ระบุใน ADMIN_EMAILS)';
+            errorEl.style.display = 'flex';
+        } else if (error === 'oauth_error') {
+            const msg = params.get('msg') || 'ไม่สามารถติดต่อระบบ Keycloak ได้';
+            errorText.textContent = 'ข้อผิดพลาด Keycloak: ' + msg;
+            errorEl.style.display = 'flex';
+        }
+
+        // Toggle local box
+        const toggleBtn = document.getElementById('btn-toggle-local');
+        const localBox = document.getElementById('local-box');
+        const chevron = document.getElementById('chevron-icon');
+
+        toggleBtn.addEventListener('click', () => {
+            const isVisible = localBox.classList.toggle('show');
+            chevron.className = isVisible ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+        });
+
+        // Load dynamic system name
+        fetch((basePath || '') + '/api/info')
+            .then(r => r.json())
+            .then(data => {
+                if (data.systemName) {
+                    document.title = 'Login - ' + data.systemName;
+                    document.querySelectorAll('.brand-name').forEach(el => el.textContent = data.systemName);
+                }
+            })
+            .catch(() => {});
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Chat - BU TechBot</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        if (localStorage.getItem('sidebar_collapsed') === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+        const cachedSysName = localStorage.getItem('system_name');
+        if (cachedSysName) {
+            document.title = document.title.replace(/BU TechBot/g, cachedSysName);
+        }
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo" title="BU TechBot">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div class="brand-info">
+                    <div class="brand-title-row">
+                        <h2 class="brand-name">BU TechBot</h2>
+                        <span class="badge">Support</span>
+                    </div>
+                    <span class="brand-version" title="Release Version">v1.1.1</span>
+                </div>
+                <button class="sidebar-toggle-btn" id="sidebar-toggle" title="ย่อเมนู">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/audit" class="nav-item" data-tooltip="Audit & Analytics">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Audit & Analytics</span>
+                </a>
+                <a href="/?tab=km" class="nav-item" id="nav-km-mgmt" data-tooltip="KM Management">
+                    <i class="fa-solid fa-database"></i>
+                    <span>KM Management</span>
+                </a>
+                <a href="/chat" class="nav-item active" id="nav-live-support" data-tooltip="Live Support">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Live Support</span>
+                </a>
+                <a id="openwebui-link" href="/" target="_blank" class="nav-item" data-tooltip="KM Chat">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>KM Chat</span>
+                </a>
+                <a href="/" class="nav-item" data-tooltip="Configuration">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Configuration</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-collapse-footer-btn" id="sidebar-footer-toggle" title="ย่อเมนู" data-tooltip="ย่อเมนู">
+                    <i class="fa-solid fa-angles-left"></i>
+                    <span class="footer-btn-label">ย่อเมนู</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="topbar-left">
+                    <button class="topbar-toggle-btn" id="topbar-sidebar-toggle" title="ย่อ / ขยายเมนู">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="page-title">Live Customer Support</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" id="theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Chat Logs Interface -->
+                <div class="chat-logs-container card full-height" style="animation: fadeIn 0.3s ease-in-out;">
+                    <div class="chat-sidebar">
+                        <div class="chat-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="chat-search-input" placeholder="Search User ID...">
+                        </div>
+                        <div class="chat-user-list" id="chat-user-list">
+                            <!-- Dynamic User List Here -->
+                            <div class="loading-spinner"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</div>
+                        </div>
+                    </div>
+                    <div class="chat-main">
+                        <div class="chat-header">
+                            <div class="chat-header-info">
+                                <h3 id="chat-current-user">Select a user to view logs</h3>
+                                <span class="chat-message-count" id="chat-message-count"></span>
+                            </div>
+                            <div class="chat-header-actions" style="display: flex; align-items: center; gap: 8px;">
+                                <div class="chat-message-search" style="position: relative; display: none;" id="chat-message-search-container">
+                                    <i class="fa-solid fa-search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted);"></i>
+                                    <input type="text" id="message-search-input" placeholder="Search conversation..." class="form-control" style="width: 200px; padding: 4px 8px 4px 24px; border-radius: 4px; font-size: 12px; margin-bottom: 0;">
+                                </div>
+                                <button class="btn btn-outline" id="btn-end-chat" style="display: none; border-color: #ef4444; color: #ef4444; padding: 4px 12px; font-size: 12px;">
+                                    <i class="fa-solid fa-stop-circle"></i> End Chat
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chat-messages" id="chat-messages">
+                            <!-- Messages will appear here -->
+                            <div class="chat-empty-state">
+                                <i class="fa-regular fa-comments"></i>
+                                <p>No chat selected</p>
+                            </div>
+                        </div>
+                        <!-- Chat Input Box -->
+                        <div class="chat-input-area" id="chat-input-area" style="display: none;">
+                            <input type="file" id="chat-file-input" style="display: none;">
+                            <button class="btn btn-outline" id="btn-attach-file" title="Attach file or image">
+                                <i class="fa-solid fa-paperclip"></i>
+                            </button>
+                            <input type="text" id="chat-reply-input" class="form-control" placeholder="Type a message to the user...">
+                            <button class="btn btn-primary" id="btn-send-reply">
+                                <i class="fa-solid fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="sidebar.js"></script>
+    <script src="chat.js"></script>
+</body>
+</html>

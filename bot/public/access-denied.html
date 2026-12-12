@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - 403 Forbidden</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .denied-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+        }
+        .denied-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 36px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        .denied-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 20px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .denied-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .denied-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .email-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="denied-wrapper">
+        <div class="denied-card">
+            <div class="denied-icon">
+                <i class="fa-solid fa-ban"></i>
+            </div>
+            <h1 class="denied-title">403 - ไม่ได้รับอนุญาตให้เข้าถึง</h1>
+            <p class="denied-desc">
+                คุณยืนยันตัวตนผ่านระบบ SSO สำเร็จแล้ว แต่บัญชีของคุณไม่มีสิทธิ์ในการจัดการระบบ <strong class="brand-name">BU TechBot</strong>
+            </p>
+            <div class="email-badge" id="user-email">
+                <i class="fa-regular fa-envelope"></i> <span id="email-text">กำลังโหลด...</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 24px;">
+                หากต้องการสิทธิ์เข้าใช้งาน กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มอีเมลนี้ในรายการ <code>ADMIN_EMAILS</code>
+            </p>
+            <div class="actions">
+                <a href="/auth/logout" class="btn btn-secondary" id="btn-logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> ออกจากระบบ SSO
+                </a>
+                <a href="/login" class="btn btn-primary" id="btn-login">
+                    <i class="fa-solid fa-rotate-left"></i> กลับหน้า Login
+                </a>
+            </div>
+        </div>
+    </div>
+    <script>
+        const basePath = window.location.pathname.startsWith('/manage') ? '/manage' : '';
+        if (basePath) {
+            const logoutBtn = document.getElementById('btn-logout');
+            if (logoutBtn) logoutBtn.href = basePath + '/auth/logout';
+            const loginBtn = document.getElementById('btn-login');
+            if (loginBtn) loginBtn.href = basePath + '/login';
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const email = params.get('email') || 'ไม่ระบุอีเมล';
+        document.getElementById('email-text').textContent = email;
+
+        const cachedSysName = localStorage.getItem('system_name');
+        if (cachedSysName) {
+            document.title = 'Access Denied - ' + cachedSysName;
+            document.querySelectorAll('.brand-name').forEach(el => el.textContent = cachedSysName);
+        }
+
+        fetch((basePath || '') + '/api/info')
+            .then(r => r.json())
+            .then(data => {
+                if (data.systemName) {
+                    document.title = 'Access Denied - ' + data.systemName;
+                    document.querySelectorAll('.brand-name').forEach(el => el.textContent = data.systemName);
+                    localStorage.setItem('system_name', data.systemName);
+                }
+            })
+            .catch(() => {});
+    </script>
+</body>
+</html>
+

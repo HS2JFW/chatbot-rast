@@ -1,0 +1,54 @@
+{
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	handle /webhook* {
+		reverse_proxy bot:3000
+	}
+	handle /api/attachments/* {
+		reverse_proxy bot:3000
+	}
+	@oauth_return {
+		path /
+		query code=*
+	}
+	@oauth_error {
+		path /
+		query error=*
+	}
+	redir @oauth_return /oauth/oidc/callback?{query} temporary
+	redir @oauth_error /oauth/oidc/callback?{query} temporary
+
+	# Admin Management Portal
+	handle /manage* {
+		reverse_proxy bot:3000
+	}
+
+	# Embeddable Web Chat Widget & Demo
+	handle /widget.js* {
+		reverse_proxy bot:3000
+	}
+	handle /api/widget/* {
+		reverse_proxy bot:3000
+	}
+	handle /widget-demo* {
+		reverse_proxy bot:3000
+	}
+
+	# Protected LightRAG KM Proxy
+	handle /km* {
+		reverse_proxy bot:3000
+	}
+
+	handle {
+		reverse_proxy open-webui:8080
+	}
+}
+
+:{$ADMIN_PORT:8443} {
+	reverse_proxy bot:3000
+}

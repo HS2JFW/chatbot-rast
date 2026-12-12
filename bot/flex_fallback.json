@@ -1,0 +1,124 @@
+{
+  "type": "flex",
+  "altText": "ช่องทางการติดต่อ BU IT Support",
+  "contents": {
+    "type": "bubble",
+    "header": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        {
+          "type": "text",
+          "text": "BU IT Support",
+          "weight": "bold",
+          "color": "#FFFFFF",
+          "size": "lg"
+        }
+      ],
+      "backgroundColor": "#1DB446"
+    },
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        {
+          "type": "text",
+          "text": "คุณสามารถติดต่อ BU IT Support ได้ 2 ช่องทางคือ:",
+          "wrap": true,
+          "size": "sm",
+          "margin": "md",
+          "color": "#333333"
+        },
+        {
+          "type": "box",
+          "layout": "vertical",
+          "margin": "lg",
+          "spacing": "sm",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "baseline",
+              "spacing": "sm",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "1",
+                  "color": "#aaaaaa",
+                  "size": "sm",
+                  "flex": 1
+                },
+                {
+                  "type": "text",
+                  "text": "ผ่าน Line OA : @snz0536j",
+                  "wrap": true,
+                  "color": "#666666",
+                  "size": "sm",
+                  "flex": 9
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "baseline",
+              "spacing": "sm",
+              "contents": [
+                {
+                  "type": "text",
+                  "text": "2",
+                  "color": "#aaaaaa",
+                  "size": "sm",
+                  "flex": 1
+                },
+                {
+                  "type": "text",
+                  "text": "ศูนย์คอมพิวเตอร์อาคาร B4 ชั้น 5\nโทร 024073888 ต่อ 2710",
+                  "wrap": true,
+                  "color": "#666666",
+                  "size": "sm",
+                  "flex": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "เวลาทำการ: จันทร์-เสาร์ 8.30-17.00 น.\n(ยกเว้นวันหยุดนักขัตฤกษ์)",
+          "wrap": true,
+          "size": "xs",
+          "color": "#aaaaaa",
+          "margin": "xl"
+        }
+      ]
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "sm",
+      "contents": [
+        {
+          "type": "button",
+          "style": "primary",
+          "height": "sm",
+          "action": {
+            "type": "uri",
+            "label": "แชทผ่าน LINE OA",
+            "uri": "https://line.me/R/ti/p/@snz0536j"
+          },
+          "color": "#1DB446"
+        },
+        {
+          "type": "button",
+          "style": "secondary",
+          "height": "sm",
+          "action": {
+            "type": "uri",
+            "label": "โทรติดต่อ (ต่อ 2710)",
+            "uri": "tel:024073888"
+          }
+        }
+      ],
+      "flex": 0
+    }
+  }
+}

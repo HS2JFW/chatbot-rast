@@ -1,0 +1,16 @@
+.git
+.github
+.agents
+.kilo
+node_modules
+bot/node_modules
+lightrag_data
+__pycache__
+*.pyc
+*.log
+*.pdf
+transcript*
+.env
+.env.local
+.DS_Store
+Thumbs.db
