@@ -27,11 +27,15 @@
     } catch (e) {}
   }
 
+  const resolvedTitle = (currentScript && currentScript.getAttribute('data-title')) || globalConfig.title || 'BU Assistant';
+
   const CONFIG = {
     apiBase: (currentScript && currentScript.getAttribute('data-api-base')) || globalConfig.apiBase || defaultApiBase || window.location.origin,
-    title: (currentScript && currentScript.getAttribute('data-title')) || globalConfig.title || 'BU Assistant',
+    title: resolvedTitle,
     subtitle: (currentScript && currentScript.getAttribute('data-subtitle')) || globalConfig.subtitle || 'พร้อมช่วยเหลือ 24 ชั่วโมง',
     welcomeMessage: (currentScript && currentScript.getAttribute('data-welcome')) || globalConfig.welcomeMessage || 'สวัสดีครับ! ผมคือ BU Assistant ผู้ช่วยอัจฉริยะ ยินดีให้ข้อมูลและตอบคำถามเกี่ยวกับมหาวิทยาลัยกรุงเทพครับ สามารถเลือกหัวข้อแนะนำด้านล่าง หรือพิมพ์คำถามที่ต้องการได้เลยครับ',
+    tooltip: (currentScript && currentScript.getAttribute('data-tooltip')) || globalConfig.tooltip || `ถามคำถามกับ ${resolvedTitle} ได้ที่นี่`,
+    disclaimer: (currentScript && currentScript.getAttribute('data-disclaimer')) || globalConfig.disclaimer || `${resolvedTitle} • อาจมีความคลาดเคลื่อน กรุณาตรวจสอบอีกครั้ง`,
     themeColor: (currentScript && currentScript.getAttribute('data-theme')) || globalConfig.themeColor || '#003366',
     position: (currentScript && currentScript.getAttribute('data-position')) || globalConfig.position || 'bottom-right',
     launcherImage: (currentScript && currentScript.getAttribute('data-launcher-image')) || globalConfig.launcherImage || '',
@@ -690,7 +694,7 @@
   wrapper.className = 'bu-widget-wrapper';
   wrapper.innerHTML = `
     <!-- Floating Launcher -->
-    <div class="bu-tooltip">ถามคำถามกับ BU Assistant ได้ที่นี่</div>
+    <div class="bu-tooltip">${CONFIG.tooltip}</div>
     <button class="bu-launcher" aria-label="Open Chat">
       <span class="bu-icon-open">${ICONS.chat}</span>
       <span class="bu-icon-close">${ICONS.close}</span>
@@ -701,7 +705,7 @@
       <!-- Header -->
       <div class="bu-header">
         <div class="bu-header-left">
-          <div class="bu-avatar">BU</div>
+          <div class="bu-avatar">${CONFIG.title.slice(0, 2).toUpperCase()}</div>
           <div class="bu-title-group">
             <span class="bu-title">${CONFIG.title}</span>
             <span class="bu-subtitle"><span class="bu-online-badge"></span> ${CONFIG.subtitle}</span>
@@ -722,7 +726,7 @@
           <input type="text" class="bu-input" placeholder="พิมพ์ข้อความคำถาม..." />
           <button class="bu-btn-send" aria-label="Send Message">${ICONS.send}</button>
         </div>
-        <div class="bu-disclaimer">BU AI Assistant • อาจมีความคลาดเคลื่อน กรุณาตรวจสอบอีกครั้ง</div>
+        <div class="bu-disclaimer">${CONFIG.disclaimer}</div>
       </div>
     </div>
   `;
