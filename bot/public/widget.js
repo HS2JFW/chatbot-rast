@@ -155,6 +155,58 @@
       z-index: 2147483647;
       ${CONFIG.position === 'bottom-left' ? 'left: 20px;' : 'right: 20px;'}
       bottom: 20px;
+      touch-action: none;
+    }
+
+    .bu-launcher-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .bu-dismiss-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1e293b;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      z-index: 2;
+      padding: 0;
+    }
+
+    .bu-launcher-wrap:hover .bu-dismiss-btn,
+    .bu-dismiss-btn:focus-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .bu-dismiss-btn:hover {
+      background: #ef4444;
+    }
+
+    .bu-open .bu-dismiss-btn {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    @media (hover: none) {
+      .bu-dismiss-btn {
+        opacity: 0.85;
+        transform: scale(1);
+      }
     }
 
     /* Floating Launcher Button */
@@ -288,6 +340,8 @@
 
     /* Header */
     .bu-header {
+      cursor: grab;
+      user-select: none;
       background: linear-gradient(135deg, ${CONFIG.themeColor} 0%, #0055a5 100%);
       color: #ffffff;
       padding: 14px 16px;
@@ -695,10 +749,13 @@
   wrapper.innerHTML = `
     <!-- Floating Launcher -->
     <div class="bu-tooltip">${CONFIG.tooltip}</div>
-    <button class="bu-launcher" aria-label="Open Chat">
-      <span class="bu-icon-open">${ICONS.chat}</span>
-      <span class="bu-icon-close">${ICONS.close}</span>
-    </button>
+    <div class="bu-launcher-wrap">
+      <button class="bu-launcher" aria-label="Open Chat">
+        <span class="bu-icon-open">${ICONS.chat}</span>
+        <span class="bu-icon-close">${ICONS.close}</span>
+      </button>
+      <button class="bu-dismiss-btn" title="ปิดตัวช่วยแชท" aria-label="Hide Chat Widget">&times;</button>
+    </div>
 
     <!-- Chat Window -->
     <div class="bu-chat-window">
@@ -756,6 +813,148 @@
   const sendBtn = wrapper.querySelector('.bu-btn-send');
   const clearBtn = wrapper.querySelector('.bu-btn-clear');
   const minimizeBtn = wrapper.querySelector('.bu-btn-minimize');
+  const dismissBtn = wrapper.querySelector('.bu-dismiss-btn');
+  const headerEl = wrapper.querySelector('.bu-header');
+  const chatWindowEl = wrapper.querySelector('.bu-chat-window');
+
+  const POS_STORAGE_KEY = 'bu_chat_widget_pos';
+  const HIDDEN_STORAGE_KEY = 'bu_chat_widget_hidden';
+  let wasDragged = false;
+
+  function updateChatWindowAnchor() {
+    const rect = host.getBoundingClientRect();
+    const openDownward = rect.top < window.innerHeight / 2;
+    const openRightward = rect.left < window.innerWidth / 2;
+    chatWindowEl.style.top = openDownward ? '76px' : 'auto';
+    chatWindowEl.style.bottom = openDownward ? 'auto' : '76px';
+    chatWindowEl.style.left = openRightward ? '0' : 'auto';
+    chatWindowEl.style.right = openRightward ? 'auto' : '0';
+    chatWindowEl.style.transformOrigin = `${openDownward ? 'top' : 'bottom'} ${openRightward ? 'left' : 'right'}`;
+  }
+
+  function applyPosition(left, top) {
+    const margin = 8;
+    const maxLeft = Math.max(margin, window.innerWidth - 68);
+    const maxTop = Math.max(margin, window.innerHeight - 68);
+    const clampedLeft = Math.min(Math.max(margin, left), maxLeft);
+    const clampedTop = Math.min(Math.max(margin, top), maxTop);
+    host.style.left = clampedLeft + 'px';
+    host.style.top = clampedTop + 'px';
+    host.style.right = 'auto';
+    host.style.bottom = 'auto';
+    updateChatWindowAnchor();
+    return { left: clampedLeft, top: clampedTop };
+  }
+
+  function loadSavedPosition() {
+    try {
+      const raw = localStorage.getItem(POS_STORAGE_KEY);
+      if (!raw) return;
+      const pos = JSON.parse(raw);
+      if (typeof pos.left === 'number' && typeof pos.top === 'number') {
+        applyPosition(pos.left, pos.top);
+      }
+    } catch (e) {}
+  }
+
+  function makeDraggable(handleEl, ignoreSelector) {
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    function onStart(e) {
+      if (ignoreSelector && e.target.closest(ignoreSelector)) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      const point = e.touches ? e.touches[0] : e;
+      const rect = host.getBoundingClientRect();
+      dragging = true;
+      wasDragged = false;
+      startX = point.clientX;
+      startY = point.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      const point = e.touches ? e.touches[0] : e;
+      const dx = point.clientX - startX;
+      const dy = point.clientY - startY;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+        wasDragged = true;
+      }
+      if (wasDragged) {
+        if (e.cancelable) e.preventDefault();
+        applyPosition(origLeft + dx, origTop + dy);
+      }
+    }
+
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      if (wasDragged) {
+        const rect = host.getBoundingClientRect();
+        try {
+          localStorage.setItem(POS_STORAGE_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+        } catch (err) {}
+        setTimeout(() => { wasDragged = false; }, 50);
+      }
+    }
+
+    handleEl.addEventListener('mousedown', onStart);
+    handleEl.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onEnd);
+    window.addEventListener('touchend', onEnd);
+  }
+
+  makeDraggable(launcher);
+  makeDraggable(headerEl, 'button');
+  loadSavedPosition();
+
+  window.addEventListener('resize', () => {
+    if (host.style.left && host.style.left !== 'auto') {
+      const rect = host.getBoundingClientRect();
+      applyPosition(rect.left, rect.top);
+    }
+  });
+
+  function hideWidget() {
+    toggleChat(false);
+    host.style.display = 'none';
+    try { sessionStorage.setItem(HIDDEN_STORAGE_KEY, '1'); } catch (e) {}
+  }
+
+  function showWidget() {
+    host.style.display = '';
+    try { sessionStorage.removeItem(HIDDEN_STORAGE_KEY); } catch (e) {}
+    if (host.style.left && host.style.left !== 'auto') {
+      const rect = host.getBoundingClientRect();
+      applyPosition(rect.left, rect.top);
+    }
+  }
+
+  function resetWidgetPosition() {
+    try { localStorage.removeItem(POS_STORAGE_KEY); } catch (e) {}
+    host.style.left = '';
+    host.style.top = '';
+    host.style.right = '';
+    host.style.bottom = '';
+    chatWindowEl.style.top = '';
+    chatWindowEl.style.bottom = '';
+    chatWindowEl.style.left = '';
+    chatWindowEl.style.right = '';
+    chatWindowEl.style.transformOrigin = '';
+  }
+
+  try {
+    if (sessionStorage.getItem(HIDDEN_STORAGE_KEY) === '1') {
+      host.style.display = 'none';
+    }
+  } catch (e) {}
 
   let isChatOpen = false;
   let isStreaming = false;
@@ -764,6 +963,7 @@
   function toggleChat(forceState) {
     isChatOpen = (typeof forceState === 'boolean') ? forceState : !isChatOpen;
     if (isChatOpen) {
+      updateChatWindowAnchor();
       wrapper.classList.add('bu-open');
       setTimeout(() => inputEl.focus(), 250);
       scrollToBottom();
@@ -772,8 +972,24 @@
     }
   }
 
-  launcher.addEventListener('click', () => toggleChat());
+  launcher.addEventListener('click', () => {
+    if (wasDragged) return;
+    toggleChat();
+  });
   minimizeBtn.addEventListener('click', () => toggleChat(false));
+  dismissBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideWidget();
+  });
+
+  window.BUChatWidget = {
+    show: showWidget,
+    hide: hideWidget,
+    open: () => { showWidget(); toggleChat(true); },
+    close: () => toggleChat(false),
+    toggle: () => { showWidget(); toggleChat(); },
+    resetPosition: resetWidgetPosition
+  };
 
   function scrollToBottom() {
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
