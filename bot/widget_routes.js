@@ -95,16 +95,16 @@ const widgetRateLimiter = rateLimit({
  * Default configuration for client widget initialization
  */
 router.get('/config', (req, res) => {
-  const systemName = process.env.SYSTEM_NAME || 'BU TechBot';
+  const systemName = process.env.SYSTEM_NAME || 'Chat.RAST';
   res.json({
     title: systemName,
-    subtitle: 'ระบบผู้ช่วยอัจฉริยะ มหาวิทยาลัยกรุงเทพ',
-    welcomeMessage: `สวัสดีครับ! ผมคือ ${systemName} ผู้ช่วยอัจฉริยะ ยินดีให้ข้อมูลและตอบคำถามเกี่ยวกับมหาวิทยาลัยกรุงเทพครับ สามารถเลือกหัวข้อคำถามด้านล่าง หรือพิมพ์คำถามที่ต้องการได้เลยครับ`,
+    subtitle: 'ผู้ช่วยอัจฉริยะ สมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (RAST)',
+    welcomeMessage: `สวัสดีครับ! ผมคือ ${systemName} ผู้ช่วยอัจฉริยะของสมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (RAST) สามารถเลือกหัวข้อคำถามด้านล่าง หรือพิมพ์คำถามที่ต้องการได้เลยครับ`,
     suggestionChips: [
-      'ปฏิทินการศึกษา',
-      'ติดต่อสำนักทะเบียน',
-      'ลืมรหัสผ่าน URSA / Wi-Fi',
-      'เบอร์ติดต่อ IT Support'
+      'การสมัครสมาชิก RAST',
+      'การต่ออายุใบอนุญาต',
+      'ตารางความถี่และรีพีทเตอร์',
+      'ติดต่อสมาคม'
     ],
     themeColor: '#003366',
     logoUrl: '/favicon.ico'
@@ -184,18 +184,16 @@ router.post('/chat', widgetRateLimiter, async (req, res) => {
     const ragDurationMs = Date.now() - ragStartTime;
     const hasContext = Boolean(ragContext && ragContext.response && ragContext.response.trim().length > 0);
 
-    const systemName = process.env.SYSTEM_NAME || 'BU TechBot';
-    let systemPrompt = `You are "${systemName}", an intelligent assistant specialized in Knowledge Management for Bangkok University (มหาวิทยาลัยกรุงเทพ).
-Your role is to answer student, staff, and visitor questions clearly, politely, and accurately.
+    const systemName = process.env.SYSTEM_NAME || 'Chat.RAST';
+    const fallbackContact = process.env.FALLBACK_CONTACT_TEXT || 'เว็บไซต์สมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (https://www.rast.or.th)';
+    let systemPrompt = `You are "${systemName}", an intelligent assistant for the Radio Amateur Society of Thailand under the Royal Patronage of His Majesty the King (RAST / สมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์).
+Your role is to answer member and visitor questions clearly, politely, and accurately.
 Guidelines:
 1. ALWAYS respond in the same language as the user query (primarily Thai).
 2. Format answers with clear paragraphs, friendly tone, bullet points, and markdown for readability.
 3. If external URLs or email addresses are provided, format them as standard Markdown links.
 4. Do NOT include reference markers like [1], [2] or a trailing Reference section in your answer.
-5. If the provided context is completely empty or does not answer the question, politely provide BU IT Support contact details:
-   - Line OA: @snz0536j (https://line.me/R/ti/p/@snz0536j)
-   - สถานที่: อาคาร B4 ชั้น 5 (ศูนย์คอมพิวเตอร์)
-   - เบอร์โทรศัพท์: 02-407-3888 ต่อ 2710, 2602, 2603 (จันทร์-เสาร์ 08:30-17:00 น.)`;
+5. If the provided context is completely empty or does not answer the question, politely inform the user that the information is not currently in the knowledge base and suggest checking or contacting: ${fallbackContact}.`;
 
     if (hasContext) {
       const cleanContext = core.cleanRagResponse(ragContext.response);
@@ -236,7 +234,7 @@ Guidelines:
 
     if (!fullAnswer && !clientDisconnected) {
       // Fallback if empty stream
-      fullAnswer = 'ขออภัยครับ ขณะนี้ระบบไม่สามารถประมวลผลคำตอบได้ กรุณาลองใหม่อีกครั้ง หรือติดต่อ IT Support ได้ที่เบอร์ 02-407-3888 ต่อ 2710 ครับ';
+      fullAnswer = `ขออภัยครับ ขณะนี้ระบบไม่สามารถประมวลผลคำตอบได้ กรุณาลองใหม่อีกครั้ง หรือดูข้อมูลเพิ่มเติมได้ที่ ${fallbackContact} ครับ`;
       sendToken(fullAnswer);
     }
 

@@ -1,6 +1,6 @@
 {
   "type": "flex",
-  "altText": "ช่องทางการติดต่อ BU IT Support",
+  "altText": "ช่องทางการติดต่อ RAST",
   "contents": {
     "type": "bubble",
     "header": {
@@ -9,13 +9,13 @@
       "contents": [
         {
           "type": "text",
-          "text": "BU IT Support",
+          "text": "Chat.RAST",
           "weight": "bold",
           "color": "#FFFFFF",
           "size": "lg"
         }
       ],
-      "backgroundColor": "#1DB446"
+      "backgroundColor": "#003366"
     },
     "body": {
       "type": "box",
@@ -23,7 +23,7 @@
       "contents": [
         {
           "type": "text",
-          "text": "คุณสามารถติดต่อ BU IT Support ได้ 2 ช่องทางคือ:",
+          "text": "ยังไม่พบข้อมูลที่ตรงกับคำถามในระบบความรู้ สามารถดูข้อมูลเพิ่มเติมหรือติดต่อสมาคมได้ที่:",
           "wrap": true,
           "size": "sm",
           "margin": "md",
@@ -36,89 +36,22 @@
           "spacing": "sm",
           "contents": [
             {
-              "type": "box",
-              "layout": "baseline",
-              "spacing": "sm",
-              "contents": [
-                {
-                  "type": "text",
-                  "text": "1",
-                  "color": "#aaaaaa",
-                  "size": "sm",
-                  "flex": 1
-                },
-                {
-                  "type": "text",
-                  "text": "ผ่าน Line OA : @snz0536j",
-                  "wrap": true,
-                  "color": "#666666",
-                  "size": "sm",
-                  "flex": 9
-                }
-              ]
+              "type": "text",
+              "text": "เว็บไซต์: https://www.rast.or.th",
+              "wrap": true,
+              "color": "#666666",
+              "size": "sm"
             },
             {
-              "type": "box",
-              "layout": "baseline",
-              "spacing": "sm",
-              "contents": [
-                {
-                  "type": "text",
-                  "text": "2",
-                  "color": "#aaaaaa",
-                  "size": "sm",
-                  "flex": 1
-                },
-                {
-                  "type": "text",
-                  "text": "ศูนย์คอมพิวเตอร์อาคาร B4 ชั้น 5\nโทร 024073888 ต่อ 2710",
-                  "wrap": true,
-                  "color": "#666666",
-                  "size": "sm",
-                  "flex": 9
-                }
-              ]
+              "type": "text",
+              "text": "ระบบสมาชิก: https://member.rast.or.th",
+              "wrap": true,
+              "color": "#666666",
+              "size": "sm"
             }
           ]
-        },
-        {
-          "type": "text",
-          "text": "เวลาทำการ: จันทร์-เสาร์ 8.30-17.00 น.\n(ยกเว้นวันหยุดนักขัตฤกษ์)",
-          "wrap": true,
-          "size": "xs",
-          "color": "#aaaaaa",
-          "margin": "xl"
         }
       ]
-    },
-    "footer": {
-      "type": "box",
-      "layout": "vertical",
-      "spacing": "sm",
-      "contents": [
-        {
-          "type": "button",
-          "style": "primary",
-          "height": "sm",
-          "action": {
-            "type": "uri",
-            "label": "แชทผ่าน LINE OA",
-            "uri": "https://line.me/R/ti/p/@snz0536j"
-          },
-          "color": "#1DB446"
-        },
-        {
-          "type": "button",
-          "style": "secondary",
-          "height": "sm",
-          "action": {
-            "type": "uri",
-            "label": "โทรติดต่อ (ต่อ 2710)",
-            "uri": "tel:024073888"
-          }
-        }
-      ],
-      "flex": 0
     }
   }
 }

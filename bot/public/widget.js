@@ -27,13 +27,13 @@
     } catch (e) {}
   }
 
-  const resolvedTitle = (currentScript && currentScript.getAttribute('data-title')) || globalConfig.title || 'BU Assistant';
+  const resolvedTitle = (currentScript && currentScript.getAttribute('data-title')) || globalConfig.title || 'Chat.RAST';
 
   const CONFIG = {
     apiBase: (currentScript && currentScript.getAttribute('data-api-base')) || globalConfig.apiBase || defaultApiBase || window.location.origin,
     title: resolvedTitle,
     subtitle: (currentScript && currentScript.getAttribute('data-subtitle')) || globalConfig.subtitle || 'พร้อมช่วยเหลือ 24 ชั่วโมง',
-    welcomeMessage: (currentScript && currentScript.getAttribute('data-welcome')) || globalConfig.welcomeMessage || 'สวัสดีครับ! ผมคือ BU Assistant ผู้ช่วยอัจฉริยะ ยินดีให้ข้อมูลและตอบคำถามเกี่ยวกับมหาวิทยาลัยกรุงเทพครับ สามารถเลือกหัวข้อแนะนำด้านล่าง หรือพิมพ์คำถามที่ต้องการได้เลยครับ',
+    welcomeMessage: (currentScript && currentScript.getAttribute('data-welcome')) || globalConfig.welcomeMessage || 'สวัสดีครับ! ผมคือ Chat.RAST ผู้ช่วยอัจฉริยะของสมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (RAST) สามารถเลือกหัวข้อแนะนำด้านล่าง หรือพิมพ์คำถามที่ต้องการได้เลยครับ',
     tooltip: (currentScript && currentScript.getAttribute('data-tooltip')) || globalConfig.tooltip || `ถามคำถามกับ ${resolvedTitle} ได้ที่นี่`,
     disclaimer: (currentScript && currentScript.getAttribute('data-disclaimer')) || globalConfig.disclaimer || `${resolvedTitle} • อาจมีความคลาดเคลื่อน กรุณาตรวจสอบอีกครั้ง`,
     themeColor: (currentScript && currentScript.getAttribute('data-theme')) || globalConfig.themeColor || '#003366',
@@ -41,10 +41,10 @@
     launcherImage: (currentScript && currentScript.getAttribute('data-launcher-image')) || globalConfig.launcherImage || '',
     avatarImage: (currentScript && currentScript.getAttribute('data-avatar-image')) || globalConfig.avatarImage || '',
     suggestionChips: globalConfig.suggestionChips || [
-      'ปฏิทินการศึกษา',
-      'ติดต่อสำนักทะเบียน',
-      'ลืมรหัสผ่าน URSA / Wi-Fi',
-      'เบอร์ติดต่อ IT Support'
+      'การสมัครสมาชิก RAST',
+      'การต่ออายุใบอนุญาต',
+      'ตารางความถี่และรีพีทเตอร์',
+      'ติดต่อสมาคม'
     ]
   };
 
@@ -956,7 +956,7 @@
 
     } catch (err) {
       if (typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
-      const errorMsg = 'ขออภัยครับ การเชื่อมต่อขัดข้อง กรุณาลองใหม่อีกครั้ง หรือติดต่อ IT Support (02-407-3888 ต่อ 2710)';
+      const errorMsg = 'ขออภัยครับ การเชื่อมต่อขัดข้อง กรุณาลองใหม่อีกครั้ง หรือดูข้อมูลเพิ่มเติมได้ที่ https://www.rast.or.th';
       appendMessageUI('assistant', errorMsg, new Date());
       messageHistory.push({ role: 'assistant', content: errorMsg, timestamp: new Date() });
       saveLocalHistory(messageHistory);

@@ -596,7 +596,7 @@ async function processUserMessage(userId, userText, platformCtx) {
               await platformCtx.sendFallback();
               console.log("LLM successfully sent fallback via send_it_support_card. Terminating early.");
               const responseTimeMs = Date.now() - startTime;
-              const fallbackText = "ส่งการ์ดข้อมูลการติดต่อ IT Support ให้เรียบร้อยครับ";
+              const fallbackText = "ส่งข้อมูลช่องทางการติดต่อสมาคมให้เรียบร้อยครับ";
               updateHistory(userId, [
                 { role: 'user', content: userText, timestamp: new Date(startTime) },
                 { role: 'assistant', content: fallbackText, timestamp: new Date() }
@@ -708,26 +708,16 @@ async function processUserMessage(userId, userText, platformCtx) {
 
 async function generateFallbackAnswer(userText, userHistory = []) {
   try {
-    const systemName = process.env.SYSTEM_NAME || 'BU TechBot';
-    const systemPrompt = `You are "${systemName}", an intelligent assistant specialized in IT Support and Knowledge Management for Bangkok University (มหาวิทยาลัยกรุงเทพ).
+    const systemName = process.env.SYSTEM_NAME || 'Chat.RAST';
+    const fallbackContact = process.env.FALLBACK_CONTACT_TEXT || 'เว็บไซต์สมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (https://www.rast.or.th)';
+    const systemPrompt = `You are "${systemName}", an intelligent assistant for the Radio Amateur Society of Thailand under the Royal Patronage of His Majesty the King (RAST / สมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์).
 The internal knowledge base did not return specific documentation for the user's inquiry.
-Provide a polite, helpful, and concise answer to guide the user.
-
-Key BU IT Support Information to provide when relevant:
-1. สำหรับเรื่องรหัสผ่าน (Password/Account):
-   - นักศึกษาสามารถรีเซ็ตรหัสผ่านด้วยตนเองได้ที่เว็บไซต์ URSA: https://ursa.bu.ac.th (คลิก Forget Password)
-   - หากยังไม่ได้ลงทะเบียนอีเมลสำรอง หรือจำรหัสผ่านเดิมไม่ได้ สามารถติดต่อขอรีเซ็ตรหัสผ่านได้ที่ อาคาร B4 ชั้น 5 ห้อง B4-504 (ศูนย์คอมพิวเตอร์) โดยนำบัตรนักศึกษาหรือบัตรประชาชนไปแสดง
-   - หรือติดต่อผ่าน Line OA: @snz0536j (ส่งภาพถ่ายเซลฟี่พร้อมบัตรประจำตัวประชาชน/บัตรนักศึกษาเพื่อยืนยันตัวตน)
-2. ช่องทางติดต่อ BU IT Support / Helpdesk:
-   - Line OA: @snz0536j (https://line.me/R/ti/p/@snz0536j)
-   - สถานที่: อาคาร B4 ชั้น 5 (ศูนย์คอมพิวเตอร์)
-   - เบอร์โทรศัพท์: 02-407-3888 ต่อ 2710, 2602, 2603
-   - เวลาทำการ: วันจันทร์ - วันเสาร์ เวลา 08:30 - 17:00 น. (เว้นวันหยุดนักขัตฤกษ์)
+Provide a polite, helpful, and concise answer to guide the user, and suggest checking or contacting: ${fallbackContact}.
 
 IMPORTANT RULES:
 1) Respond in the exact same language as the user query (Thai for Thai, English for English).
 2) Format your answer clearly with friendly tone, bullet points, and line breaks.
-3) Do not invent nonexistent university policies.`;
+3) Do not invent nonexistent association policies or contact details.`;
 
     const baseURL = process.env.CHATBOT_LLM_BASE_URL || process.env.OPENAI_BASE_URL;
     const openai = new OpenAI({

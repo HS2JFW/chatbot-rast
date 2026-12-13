@@ -34,6 +34,7 @@ services:
       - KEYCLOAK_REDIRECT_PATH=${KEYCLOAK_REDIRECT_PATH:-/manage/login}
       - KEYCLOAK_REDIRECT_URI=${KEYCLOAK_REDIRECT_URI:-}
       - WIDGET_ALLOWED_ORIGINS=${WIDGET_ALLOWED_ORIGINS:-}
+      - FALLBACK_CONTACT_TEXT=${FALLBACK_CONTACT_TEXT:-}
       - MONGODB_URI=${MONGODB_URI:-mongodb://${MONGODB_USERNAME:-admin}:${MONGODB_PASSWORD:-techbotmongo2026}@mongodb:27017/chatbot?authSource=admin}
     env_file:
       - path: .env.example
