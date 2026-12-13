@@ -6,19 +6,12 @@ let bot = null;
 
 // Plain-text fallback message (equivalent to LINE's Flex Message card)
 function getFallbackText() {
-  const sysName = process.env.SYSTEM_NAME || 'BU IT Support';
+  const sysName = process.env.SYSTEM_NAME || 'Chat.RAST';
+  const fallbackContact = process.env.FALLBACK_CONTACT_TEXT || 'เว็บไซต์สมาคมวิทยุสมัครเล่นแห่งประเทศไทย ในพระบรมราชูปถัมภ์ (https://www.rast.or.th)';
   return `📞 ช่องทางการติดต่อ ${sysName}
 
-คุณสามารถติดต่อทีมงาน ${sysName} ได้ 2 ช่องทาง:
-
-1️⃣ ผ่าน Line OA: @snz0536j
-   👉 https://line.me/R/ti/p/@snz0536j
-
-2️⃣ ศูนย์คอมพิวเตอร์อาคาร B4 ชั้น 5
-   📞 โทร 024073888 ต่อ 2710
-
-🕗 เวลาทำการ: จันทร์-เสาร์ 8.30-17.00 น.
-(ยกเว้นวันหยุดนักขัตฤกษ์)`;
+ยังไม่พบข้อมูลที่ตรงกับคำถามในระบบความรู้ สามารถดูข้อมูลเพิ่มเติมหรือติดต่อสมาคมได้ที่:
+👉 ${fallbackContact}`;
 }
 
 /**
