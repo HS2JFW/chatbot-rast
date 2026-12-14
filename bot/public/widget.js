@@ -447,6 +447,8 @@
       gap: 12px;
       background: #f8fafc;
       scroll-behavior: smooth;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     .bu-messages::-webkit-scrollbar {
@@ -701,7 +703,31 @@
     }
 
     /* Responsive Mobile Layout */
-    @media (max-width: 480px) {
+    @media (max-width: 640px) {
+      .bu-launcher {
+        width: 52px;
+        height: 52px;
+      }
+      .bu-dismiss-btn {
+        width: 26px;
+        height: 26px;
+        font-size: 15px;
+      }
+      .bu-header {
+        cursor: default;
+        padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      }
+      .bu-btn-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .bu-footer {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      .bu-input {
+        font-size: 16px;
+        height: 42px;
+      }
       .bu-chat-window {
         position: fixed;
         top: 0;
@@ -711,7 +737,8 @@
         width: 100vw;
         max-width: 100vw;
         height: 100vh;
-        max-height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
         border-radius: 0;
         border: none;
         z-index: 2147483647;
@@ -821,7 +848,30 @@
   const HIDDEN_STORAGE_KEY = 'bu_chat_widget_hidden';
   let wasDragged = false;
 
+  const isMobileViewport = () => window.matchMedia('(max-width: 640px)').matches;
+
+  function syncMobileViewportHeight() {
+    if (isChatOpen && isMobileViewport() && window.visualViewport) {
+      chatWindowEl.style.height = window.visualViewport.height + 'px';
+      chatWindowEl.style.top = window.visualViewport.offsetTop + 'px';
+      scrollToBottom();
+    } else {
+      chatWindowEl.style.height = '';
+      if (isMobileViewport()) {
+        chatWindowEl.style.top = '';
+      }
+    }
+  }
+
   function updateChatWindowAnchor() {
+    if (isMobileViewport()) {
+      chatWindowEl.style.top = '';
+      chatWindowEl.style.bottom = '';
+      chatWindowEl.style.left = '';
+      chatWindowEl.style.right = '';
+      chatWindowEl.style.transformOrigin = '';
+      return;
+    }
     const rect = host.getBoundingClientRect();
     const openDownward = rect.top < window.innerHeight / 2;
     const openRightward = rect.left < window.innerWidth / 2;
@@ -857,7 +907,7 @@
     } catch (e) {}
   }
 
-  function makeDraggable(handleEl, ignoreSelector) {
+  function makeDraggable(handleEl, ignoreSelector, disableOnMobile) {
     let dragging = false;
     let startX = 0;
     let startY = 0;
@@ -865,6 +915,7 @@
     let origTop = 0;
 
     function onStart(e) {
+      if (disableOnMobile && isMobileViewport()) return;
       if (ignoreSelector && e.target.closest(ignoreSelector)) return;
       if (e.button !== undefined && e.button !== 0) return;
       const point = e.touches ? e.touches[0] : e;
@@ -912,15 +963,23 @@
   }
 
   makeDraggable(launcher);
-  makeDraggable(headerEl, 'button');
+  makeDraggable(headerEl, 'button', true);
   loadSavedPosition();
 
   window.addEventListener('resize', () => {
     if (host.style.left && host.style.left !== 'auto') {
       const rect = host.getBoundingClientRect();
       applyPosition(rect.left, rect.top);
+    } else {
+      updateChatWindowAnchor();
     }
+    syncMobileViewportHeight();
   });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncMobileViewportHeight);
+    window.visualViewport.addEventListener('scroll', syncMobileViewportHeight);
+  }
 
   function hideWidget() {
     toggleChat(false);
@@ -965,10 +1024,12 @@
     if (isChatOpen) {
       updateChatWindowAnchor();
       wrapper.classList.add('bu-open');
+      syncMobileViewportHeight();
       setTimeout(() => inputEl.focus(), 250);
       scrollToBottom();
     } else {
       wrapper.classList.remove('bu-open');
+      syncMobileViewportHeight();
     }
   }
 
